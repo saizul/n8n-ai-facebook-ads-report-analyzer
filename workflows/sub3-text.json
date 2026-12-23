@@ -1,0 +1,187 @@
+{
+  "id": "szCsAdsRText0003",
+  "name": "CS-ADS · Ads report · 3 Summary + ad ideas (AI) with a code guard",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Sub-workflow 3 · Words\nThe free LLM gets the decision and the reason per ad as words. It gets **no amounts, rates or budget**. It writes a short summary and two new texts for ads that need a new creative.\n\n**Guard in code:** a summary sentence with a digit, or one that gives an ad a different action than the rules, is removed. An ad text is rejected if it has a number that is not in the product facts, an offer or claim that is not in the facts, or speaks about the reader's personal traits. If too little is left, code writes the text and says so.",
+        "height": 340,
+        "width": 440,
+        "color": 5
+      },
+      "id": "df6f9134-2837-57a4-9cf7-ec578b6a9663",
+      "name": "Note 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "37002510-109b-5ab6-8f20-1cd523834e02",
+      "name": "Called by parent workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst esc = s => String(s ?? '').replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));\nconst pick = (o, ...keys) => { for (const k of keys) { if (o && o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k]; } return ''; };\nconst clip = (s, n) => String(s ?? '').slice(0, n);\nfunction gtext(r){\n  if (r && r.error) throw new Error('The free AI model is busy right now (' + clip(JSON.stringify(r.error), 160) + '). Please try again in a minute.');\n  const m = (((r || {}).choices || [])[0] || {}).message;\n  if (!m) throw new Error('The free AI model did not answer (' + clip(JSON.stringify(r), 160) + '). Please try again in a minute.');\n  let t = m.content; if (Array.isArray(t)) t = t.map(x => x.text || '').join('');\n  t = String(t || '').replace(/【[^】]*】/g, '').trim();\n  if (!t) throw new Error('The free AI model returned an empty answer. Please try again.');\n  return t;\n}\nfunction gjson(r){\n  const t = gtext(r).replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '').trim();\n  try { return JSON.parse(t); } catch (e) {\n    const a = t.indexOf('{'), b = t.lastIndexOf('}');\n    if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e2) {} }\n    throw new Error('The free AI model answered in a broken format. Please press back and try again.');\n  }\n}\nfunction gsources(r){\n  const m = ((((r || {}).choices) || [])[0] || {}).message || {}; const out = [];\n  for (const t of (m.executed_tools || [])) {\n    for (const x of String(t.output || '').matchAll(/【\\d+†([^†】]+)†([^】\\s]+)】/g)) {\n      const d = x[2].trim(); const title = x[1].replace(/\\s*L\\d+:\\s*/g, ' ').replace(/\\\\\\|/g, '|').replace(/\\s+/g, ' ').trim();\n      if (/^[a-z0-9.-]+\\.[a-z]{2,}$/i.test(d) && !out.find(o => o.title === title)) out.push({ title, uri: 'https://' + d });\n    }\n  }\n  return out;\n}\nconst arr = x => Array.isArray(x) ? x : (x ? [x] : []);\nconst CARD = 'style=\"background:#fff;border:1px solid #e6ebf3;border-radius:18px;padding:18px 20px;margin:14px 0;text-align:left;box-shadow:0 12px 32px -20px rgba(16,40,90,.28);color:#2b3a52;line-height:1.55\"';\nconst H = (t) => '<h3 style=\"margin:18px 0 8px;font-size:16.5px;font-weight:700;letter-spacing:-.01em;color:#0f1b2d;text-align:left\">' + t + '</h3>';\nconst P = (t) => '<p style=\"margin:7px 0;text-align:left;line-height:1.6;color:#2b3a52\">' + t + '</p>';\nconst UL = (a) => '<ul style=\"text-align:left;margin:8px 0 8px 20px;line-height:1.6;color:#2b3a52\">' + arr(a).map(x => '<li>' + esc(typeof x === 'object' ? JSON.stringify(x) : x) + '</li>').join('') + '</ul>';\nconst BADGE = (t, c) => '<span style=\"display:inline-block;padding:5px 12px;border-radius:999px;background:' + c + ';color:#fff;font-size:12.5px;font-weight:650;letter-spacing:.01em;box-shadow:0 6px 16px -8px ' + c + '\">' + esc(t) + '</span>';\nconst TABLE = (rows) => '<table style=\"width:100%;border-collapse:collapse;font-size:14.5px;text-align:left;margin-top:8px\">' + rows.map(r => '<tr><td style=\"color:#5b6b80;padding:9px 12px 9px 0;vertical-align:top;border-top:1px solid #eef2f7;width:38%\">' + esc(r[0]) + '</td><td style=\"padding:9px 0;border-top:1px solid #eef2f7;color:#0f1b2d;font-weight:600\">' + esc(r[1]) + '</td></tr>').join('') + '</table>';\nconst GRID = (head, rows) => '<div style=\"overflow-x:auto;border:1px solid #e6ebf3;border-radius:14px;margin-top:8px\"><table style=\"width:100%;border-collapse:collapse;background:#fff;font-size:13.5px;text-align:left\"><tr style=\"background:#f3f6fb\">' + head.map(h => '<th style=\"padding:10px 12px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#5b6b80;font-weight:650\">' + esc(h) + '</th>').join('') + '</tr>' + rows.map(r => '<tr>' + r.map(c => '<td style=\"padding:10px 12px;border-top:1px solid #eef2f7;vertical-align:top;color:#0f1b2d\">' + c + '</td>').join('') + '</tr>').join('') + '</table></div>';\nconst LANG = l => /bang|বাং/i.test(String(l)) ? 'Bangla written in Bengali script (বাংলা অক্ষরে), never Banglish/Latin letters' : 'English';\nconst BLOG = t => String(t || '').split(/\\n/).map(l => l.trim()).filter(Boolean).map(l => /^#{1,4} /.test(l) ? '<h4 style=\"margin:12px 0 4px;text-align:left\">' + esc(l.replace(/^#+ /, '')) + '</h4>' : P(esc(l))).join('');\nconst nl2br = s => esc(s).replace(/\\n/g, '<br>');\nconst NOTE = '<div style=\"margin:22px 0 6px;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,#fffaf0,#fff6e0);border:1px solid #f3d995;font-size:13px;text-align:left;line-height:1.6;color:#6b4e00\"><b style=\"display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#b26a00;margin-bottom:4px\">Free-model demo</b>Note: this public demo runs on free AI models, so accuracy is limited. With paid, better models the output is much better.<br>নোট: এই ডেমোতে ফ্রি AI মডেল ব্যবহার করা হয়েছে, তাই নির্ভুলতা সীমিত। পেইড ও উন্নত মডেল ব্যবহার করলে আউটপুট অনেক ভালো হবে।</div>';\nconst FOOT = NOTE + '<div style=\"margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center\"><a href=\"https://saizul.com/ai-automation-projects/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff;font-weight:600;font-size:14px;text-decoration:none\">More live demos</a><a href=\"https://saizul.com/contact/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:#fff;border:1px solid #d5ddea;color:#0f1b2d;font-weight:600;font-size:14px;text-decoration:none\">Build this for my business</a></div><p style=\"margin-top:14px;font-size:12px;color:#8a97aa;text-align:center;line-height:1.55\">Built with self-hosted n8n + free AI models (Groq gpt-oss / OpenRouter :free) by Saizul Amin. All data is sample/fake. In production this connects to your real channels, CRM and systems.</p>';\nconst ctx = $input.first().json.ctx;\nif (!ctx || !ctx.shop) throw new Error('Skipped because an earlier step failed.');\n\nconst BN2 = s => String(s ?? '').replace(/[০-৯]/g, c => '০১২৩৪৫৬৭৮৯'.indexOf(c));\nconst round = (v, d = 2) => v === null || !isFinite(v) ? null : Math.round(v * 10 ** d) / 10 ** d;\nconst div = (a, b) => b > 0 && a !== null ? a / b : null;\nconst bnMode = ctx.language === 'Bangla';\nconst L = (en, bn) => bnMode ? bn : en;\nconst toBn = s => String(s).replace(/\\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);\nconst N = v => bnMode ? toBn(v) : String(v);\nconst money = v => { const c = ctx.currency; if (c === 'USD') return '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });\n  const s = Math.round(v).toLocaleString('en-IN'); return c === 'BDT' ? (bnMode ? toBn(s) + ' টাকা' : 'Tk ' + s) : c + ' ' + s; };\n\nconst W = { stop: 'stop it', creative: 'needs a new creative', landing: 'the landing page needs work, not the ad', wait: 'wait, not enough evidence yet', scale: 'works well, raise the budget in small steps', keep: 'keep running without changes' };\nconst WB = { stop: 'বন্ধ করতে হবে', creative: 'নতুন ছবি বা ভিডিও দরকার', landing: 'অ্যাড ঠিক আছে, পণ্যের পেজ ঠিক করতে হবে', wait: 'এখনো সিদ্ধান্ত নেওয়ার মতো ডেটা নেই', scale: 'সবচেয়ে ভালো চলছে, বাজেট ধাপে ধাপে বাড়ানো যায়', keep: 'ভালো চলছে, যেমন আছে তেমন চলুক' };\nconst facts = ctx.ads.slice(0, 20).map(a => ({ ad: a.name, decision: bnMode ? WB[a.code] : W[a.code], reason: [a.low_ctr ? L('few people click', 'কম মানুষ ক্লিক করে') : '', a.low_cvr ? L('people click but few buy', 'মানুষ ক্লিক করে কিন্তু কম কেনে') : '', a.code === 'wait' ? (a.expected < 3 ? L('very little data', 'ডেটা খুব কম') : L('close to the target, the result could still go either way', 'টার্গেটের কাছাকাছি, ফল এখনো যেকোনো দিকে যেতে পারে')) : ''].filter(Boolean).join('; ') }));\nconst win = ctx.ads.filter(a => a.code === 'scale' || a.code === 'keep').sort((x, y) => (x.cpa || 1e9) - (y.cpa || 1e9)).map(a => a.name);\nctx.need = ctx.product ? ctx.ads.filter(a => a.code === 'creative' || a.code === 'stop').slice(0, 3).map((a, i) => ({ ref: 'W' + (i + 1), ad: a.name })) : [];\nconst overall = !ctx.ads.some(a => a.expected >= 3) ? 'too early to say, the data is too small' : ctx.goal.type === 'cpa' ? (ctx.account.cpa_d !== null && ctx.account.cpa_d <= ctx.goal.target ? 'the account as a whole meets its target' : 'the account as a whole misses its target') : (ctx.account.roas_d >= ctx.goal.target ? 'the account as a whole is above break-even' : 'the account as a whole is below break-even');\nconst prompt = `You help a small online shop read its ads report. The decisions below were made by code and are final. LANGUAGE for all text: ${bnMode ? 'natural Bangla in Bengali script' : 'simple English'}.\nOVERALL: ${overall}${ctx.goal.rate < 100 ? ', after removing orders that were not delivered' : ''}\nDECISIONS: ${JSON.stringify(facts)}\nADS THAT DO WELL: ${win.length ? win.join('; ') : 'none proven yet'}\nPRODUCT FACTS (the only facts you may use in ads): <<<${ctx.product || 'none'}>>>\nADS THAT NEED NEW TEXT: ${JSON.stringify(ctx.need)}\nReturn summary (3 to 4 short sentences for the owner: which ads do well, taken only from ADS THAT DO WELL; what goes wrong with each weak ad and what the decision is; which ads are still undecided and the reason given for each; use the exact ad names; never contradict a decision; no digits, amounts or percentages; everyday words; there are no other ads than the ones listed${bnMode ? ', সহজ চলিত বাংলা, অনুবাদের মতো শোনাবে না' : ''}), ideas (exactly 2 for each ref in ADS THAT NEED NEW TEXT, or an empty list when there are none; the 2 must use different angles, such as the material, the use, the occasion or the way of ordering).\nEach idea: ref, primary_text (2 to 3 short complete sentences, starts with something concrete about the product), headline (3 to 6 words). Use only the product facts. Do not invent a discount, free or fast delivery, deadline, rating, number of customers, award, guarantee, health effect, or a quality word such as premium, fresh, soft, vibrant, affordable or durable. Do not describe or guess the reader's age, body, health, religion or money. A price may appear only exactly as written in the facts.`;\nconst _jp = prompt + \"\\n\\nReturn ONLY one valid JSON object, no markdown, no extra text, with exactly this shape: {\\\"summary\\\": string, \\\"ideas\\\": [{\\\"ref\\\": string, \\\"primary_text\\\": string, \\\"headline\\\": string}, ...]}\";\nconst gbody = { model: \"openai/gpt-oss-120b\", temperature: 0.4, reasoning_effort: 'low', max_completion_tokens: 3000, messages: [{ role: 'user', content: _jp }] };\ngbody.response_format = { type: 'json_object' };\n\nreturn [{ json: { ctx, gbody } }];"
+      },
+      "id": "e9e100aa-d771-5b2e-a487-8cb470381845",
+      "name": "Build the writing prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "groqApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.gbody) }}",
+        "options": {
+          "timeout": 150000
+        }
+      },
+      "id": "d33f6785-f076-5af6-ad78-028f364c27c4",
+      "name": "Free LLM (Groq gpt-oss → OpenRouter :free)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "GROQ_CREDENTIAL_ID",
+          "name": "Groq"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openRouterApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify(Object.assign({}, $('Build the writing prompt').item.json.gbody, { model: 'nvidia/nemotron-3-ultra-550b-a55b:free', tools: undefined, reasoning_effort: undefined, max_completion_tokens: undefined, max_tokens: 4000 })) }}",
+        "options": {
+          "timeout": 150000
+        }
+      },
+      "id": "d9224664-c910-5d5c-9e62-4ba18e2fdfbd",
+      "name": "Free LLM (Groq gpt-oss → OpenRouter :free) · fallback",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        200
+      ],
+      "credentials": {
+        "openRouterApi": {
+          "id": "OPENROUTER_CREDENTIAL_ID",
+          "name": "OpenRouter"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 8000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst esc = s => String(s ?? '').replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));\nconst pick = (o, ...keys) => { for (const k of keys) { if (o && o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k]; } return ''; };\nconst clip = (s, n) => String(s ?? '').slice(0, n);\nfunction gtext(r){\n  if (r && r.error) throw new Error('The free AI model is busy right now (' + clip(JSON.stringify(r.error), 160) + '). Please try again in a minute.');\n  const m = (((r || {}).choices || [])[0] || {}).message;\n  if (!m) throw new Error('The free AI model did not answer (' + clip(JSON.stringify(r), 160) + '). Please try again in a minute.');\n  let t = m.content; if (Array.isArray(t)) t = t.map(x => x.text || '').join('');\n  t = String(t || '').replace(/【[^】]*】/g, '').trim();\n  if (!t) throw new Error('The free AI model returned an empty answer. Please try again.');\n  return t;\n}\nfunction gjson(r){\n  const t = gtext(r).replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '').trim();\n  try { return JSON.parse(t); } catch (e) {\n    const a = t.indexOf('{'), b = t.lastIndexOf('}');\n    if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e2) {} }\n    throw new Error('The free AI model answered in a broken format. Please press back and try again.');\n  }\n}\nfunction gsources(r){\n  const m = ((((r || {}).choices) || [])[0] || {}).message || {}; const out = [];\n  for (const t of (m.executed_tools || [])) {\n    for (const x of String(t.output || '').matchAll(/【\\d+†([^†】]+)†([^】\\s]+)】/g)) {\n      const d = x[2].trim(); const title = x[1].replace(/\\s*L\\d+:\\s*/g, ' ').replace(/\\\\\\|/g, '|').replace(/\\s+/g, ' ').trim();\n      if (/^[a-z0-9.-]+\\.[a-z]{2,}$/i.test(d) && !out.find(o => o.title === title)) out.push({ title, uri: 'https://' + d });\n    }\n  }\n  return out;\n}\nconst arr = x => Array.isArray(x) ? x : (x ? [x] : []);\nconst CARD = 'style=\"background:#fff;border:1px solid #e6ebf3;border-radius:18px;padding:18px 20px;margin:14px 0;text-align:left;box-shadow:0 12px 32px -20px rgba(16,40,90,.28);color:#2b3a52;line-height:1.55\"';\nconst H = (t) => '<h3 style=\"margin:18px 0 8px;font-size:16.5px;font-weight:700;letter-spacing:-.01em;color:#0f1b2d;text-align:left\">' + t + '</h3>';\nconst P = (t) => '<p style=\"margin:7px 0;text-align:left;line-height:1.6;color:#2b3a52\">' + t + '</p>';\nconst UL = (a) => '<ul style=\"text-align:left;margin:8px 0 8px 20px;line-height:1.6;color:#2b3a52\">' + arr(a).map(x => '<li>' + esc(typeof x === 'object' ? JSON.stringify(x) : x) + '</li>').join('') + '</ul>';\nconst BADGE = (t, c) => '<span style=\"display:inline-block;padding:5px 12px;border-radius:999px;background:' + c + ';color:#fff;font-size:12.5px;font-weight:650;letter-spacing:.01em;box-shadow:0 6px 16px -8px ' + c + '\">' + esc(t) + '</span>';\nconst TABLE = (rows) => '<table style=\"width:100%;border-collapse:collapse;font-size:14.5px;text-align:left;margin-top:8px\">' + rows.map(r => '<tr><td style=\"color:#5b6b80;padding:9px 12px 9px 0;vertical-align:top;border-top:1px solid #eef2f7;width:38%\">' + esc(r[0]) + '</td><td style=\"padding:9px 0;border-top:1px solid #eef2f7;color:#0f1b2d;font-weight:600\">' + esc(r[1]) + '</td></tr>').join('') + '</table>';\nconst GRID = (head, rows) => '<div style=\"overflow-x:auto;border:1px solid #e6ebf3;border-radius:14px;margin-top:8px\"><table style=\"width:100%;border-collapse:collapse;background:#fff;font-size:13.5px;text-align:left\"><tr style=\"background:#f3f6fb\">' + head.map(h => '<th style=\"padding:10px 12px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#5b6b80;font-weight:650\">' + esc(h) + '</th>').join('') + '</tr>' + rows.map(r => '<tr>' + r.map(c => '<td style=\"padding:10px 12px;border-top:1px solid #eef2f7;vertical-align:top;color:#0f1b2d\">' + c + '</td>').join('') + '</tr>').join('') + '</table></div>';\nconst LANG = l => /bang|বাং/i.test(String(l)) ? 'Bangla written in Bengali script (বাংলা অক্ষরে), never Banglish/Latin letters' : 'English';\nconst BLOG = t => String(t || '').split(/\\n/).map(l => l.trim()).filter(Boolean).map(l => /^#{1,4} /.test(l) ? '<h4 style=\"margin:12px 0 4px;text-align:left\">' + esc(l.replace(/^#+ /, '')) + '</h4>' : P(esc(l))).join('');\nconst nl2br = s => esc(s).replace(/\\n/g, '<br>');\nconst NOTE = '<div style=\"margin:22px 0 6px;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,#fffaf0,#fff6e0);border:1px solid #f3d995;font-size:13px;text-align:left;line-height:1.6;color:#6b4e00\"><b style=\"display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#b26a00;margin-bottom:4px\">Free-model demo</b>Note: this public demo runs on free AI models, so accuracy is limited. With paid, better models the output is much better.<br>নোট: এই ডেমোতে ফ্রি AI মডেল ব্যবহার করা হয়েছে, তাই নির্ভুলতা সীমিত। পেইড ও উন্নত মডেল ব্যবহার করলে আউটপুট অনেক ভালো হবে।</div>';\nconst FOOT = NOTE + '<div style=\"margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center\"><a href=\"https://saizul.com/ai-automation-projects/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff;font-weight:600;font-size:14px;text-decoration:none\">More live demos</a><a href=\"https://saizul.com/contact/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:#fff;border:1px solid #d5ddea;color:#0f1b2d;font-weight:600;font-size:14px;text-decoration:none\">Build this for my business</a></div><p style=\"margin-top:14px;font-size:12px;color:#8a97aa;text-align:center;line-height:1.55\">Built with self-hosted n8n + free AI models (Groq gpt-oss / OpenRouter :free) by Saizul Amin. All data is sample/fake. In production this connects to your real channels, CRM and systems.</p>';\nconst ctx = $('Build the writing prompt').first().json.ctx; const r = $input.first().json;\nlet ai = null; try { ai = gjson(r); ctx.models = (ctx.models || []).concat(String(r.model || 'free model').replace(/^.*\\//, '')); } catch (e) { ai = null; }\n\nconst BN2 = s => String(s ?? '').replace(/[০-৯]/g, c => '০১২৩৪৫৬৭৮৯'.indexOf(c));\nconst round = (v, d = 2) => v === null || !isFinite(v) ? null : Math.round(v * 10 ** d) / 10 ** d;\nconst div = (a, b) => b > 0 && a !== null ? a / b : null;\nconst bnMode = ctx.language === 'Bangla';\nconst L = (en, bn) => bnMode ? bn : en;\nconst toBn = s => String(s).replace(/\\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);\nconst N = v => bnMode ? toBn(v) : String(v);\nconst money = v => { const c = ctx.currency; if (c === 'USD') return '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });\n  const s = Math.round(v).toLocaleString('en-IN'); return c === 'BDT' ? (bnMode ? toBn(s) + ' টাকা' : 'Tk ' + s) : c + ' ' + s; };\n\nif (!ai) ctx.fallbacks.push(L('Summary and ad ideas: written by code (free AI busy)', 'সারাংশ ও অ্যাডের লেখা কোডে তৈরি (ফ্রি AI ব্যস্ত)'));\nconst A = ctx.ads, lc = s => String(s ?? '').toLowerCase(), clean = s => String(s ?? '').replace(/[*_#`]/g, '').replace(/[\\u2010\\u2011]/g, '-').replace(/[\\u2013\\u2014]/g, ', ').replace(/\\s+,/g, ',').replace(/\\s+/g, ' ').trim();\nconst why = []; let removed = 0, cut = 0; const no = w => { removed++; if (!why.includes(w)) why.push(w); };\nconst flat = t => lc(t).replace(/\\s*-\\s*/g, '-').replace(/[\"“”‘’']/g, '');\nconst names = A.map(a => ({ n: flat(a.name), c: a.code })).sort((x, y) => y.n.length - x.n.length);\nconst GOODW = /\\b(best|winner|strong(est)?|(works?|performs?|performing|doing|does) (very )?well|successful)\\b|সবচেয়ে ভালো|সবচেয়ে ভালো|ভালো (কাজ|চলছে|করছে|ফল)|সেরা|সফল/i, UPW = /\\b(scal(e|ing)|increas\\w*|rais(e|ing)|more budget|add budget)\\b|বাড়া|বাড়া/i, OFF = /\\b(stop\\w*|paus(e|ed|ing)|turn(ed)? off|switch(ed)? off)\\b|বন্ধ/i, NOT = /\\b(not|never|no|before|don't|avoid|until)\\b|না\\b|নয়|নয়|আগে/i;\nconst sentOk = s => { let t = flat(s); const hit = []; for (const x of names) if (x.n.length > 2 && t.includes(x.n)) { hit.push(x.c); t = t.split(x.n).join(' '); } if (/[0-9০-৯]|%|৳/.test(t)) return false; if (/\\b(guarantee\\w*|definitely|certainly)\\b|নিশ্চিতভাবে|গ্যারান্টি/i.test(t)) return false;\n  if (/earlier list|(the|these|all) decisions (match|follow)|অনির্ধারিত/i.test(t)) return false;\n  if (hit.length && GOODW.test(t) && !NOT.test(t) && !hit.some(c => c === 'scale' || c === 'keep')) return false; if (hit.length && UPW.test(t) && !NOT.test(t) && !hit.includes('scale')) return false; if (hit.length && OFF.test(t) && !NOT.test(t) && !hit.includes('stop')) return false; return true; };\nconst sents = clean((ai || {}).summary).match(/[^.!?।]+[.!?।]+/g) || []; const good = sents.map(s => s.trim()).filter(s => { const k = sentOk(s); if (!k) cut++; return k; }).slice(0, 5);\nconst by = c => A.filter(a => a.code === c).map(a => a.name), j = l => l.slice(0, 4).join(', ');\nconst fb = [by('scale').length ? L('Works well: ' + j(by('scale')) + '.', 'ভালো চলছে: ' + j(by('scale')) + '।') : '', by('stop').length ? L('To stop: ' + j(by('stop')) + '.', 'বন্ধ করার মতো: ' + j(by('stop')) + '।') : '', by('creative').length ? L('Needs a new creative: ' + j(by('creative')) + '.', 'নতুন ক্রিয়েটিভ দরকার: ' + j(by('creative')) + '।') : '', by('landing').length ? L('Gets clicks but the page does not sell: ' + j(by('landing')) + '.', 'ক্লিক আসে কিন্তু পেজে বিক্রি হয় না: ' + j(by('landing')) + '।') : '', by('wait').length ? L('Not decided yet: ' + j(by('wait')) + '.', 'এখনো সিদ্ধান্ত নেওয়া যায় না: ' + j(by('wait')) + '।') : ''].filter(Boolean).join(' ');\nctx.summary = good.length >= 2 ? good.join(' ') : fb; if (ai && good.length < 2) ctx.fallbacks.push(L('Summary: written by code (AI text did not pass the check)', 'সারাংশ কোডে লেখা (AI-এর লেখা যাচাইয়ে টেকেনি)')); ctx.summary_cut = cut;\nconst T = ctx.account, G = ctx.goal, cod = G.rate < 100, big = A.filter(a => a.expected >= 3).length;\nconst val = G.type === 'cpa' ? (T.cpa_d === null ? null : money(T.cpa_d)) : N(T.roas_d.toFixed(2));\nctx.lead = !big ? L('No ad has enough data for a decision yet.', 'এখনো কোনো অ্যাডের সিদ্ধান্ত নেওয়ার মতো ডেটা নেই।') : val === null ? L('There are no ' + ctx.unit + 's yet.', 'এখনো কোনো অর্ডার আসেনি।')\n  : G.type === 'cpa' ? L('One ' + (cod ? 'delivered ' : '') + ctx.unit + ' costs ' + val + ' against a target of ' + money(G.target) + '.', 'প্রতি ' + (cod ? 'ডেলিভার হওয়া ' : '') + 'অর্ডারে খরচ ' + val + ', টার্গেট ' + money(G.target) + '।') : L((cod ? 'Delivered ROAS' : 'ROAS') + ' is ' + val + ' against a break-even of ' + N(G.target) + '.', (cod ? 'ডেলিভার হওয়া অর্ডারে ' : '') + 'ROAS ' + val + ', ব্রেক-ইভেন ' + N(G.target) + '।');\nconst own = []; if (ctx.recon.bad) own.push(L('The total row does not match the sum of the ads. Export the report again without filters.', 'মোটের সারির সাথে অ্যাডগুলোর যোগফল মেলে না। ফিল্টার ছাড়া আবার এক্সপোর্ট করুন।'));\nconst first = c => A.find(a => a.code === c); const q = n => '\"' + n + '\"';\nif (first('landing')) own.push(L('Open the page behind ' + q(first('landing').name) + ' on a phone with mobile data and place a test order.', q(first('landing').name) + ' অ্যাডের পেজ ফোনে মোবাইল ডেটা দিয়ে খুলুন আর একটি টেস্ট অর্ডার করুন।'));\nif (first('stop')) own.push(L('Before you switch off ' + q(first('stop').name) + ', check that the pixel or shop was not missing orders in this period.', q(first('stop').name) + ' বন্ধ করার আগে দেখুন এই সময়ে পিক্সেল বা শপ থেকে অর্ডার বাদ পড়েনি।'));\nown.push(L('Compare the ' + ctx.unit + 's in this report with your own order list for the same days.', 'একই দিনের নিজের অর্ডার তালিকার সাথে রিপোর্টের অর্ডার মিলিয়ে দেখুন।'));\nif (cod) own.push(L('The ' + G.rate + '% delivery rate is used for every ad. If one ad brings more refused orders, its real cost is higher.', N(G.rate) + '% ডেলিভারির হার সব অ্যাডে ধরা হয়েছে। কোনো অ্যাডে ফেরত বেশি হলে তার আসল খরচও বেশি।'));\nctx.checks = own.slice(0, 4); ctx.enough = big > 0;\n// ---- ad ideas\nconst PF = lc(BN2(ctx.product)), nums = s => (BN2(s).match(/\\d+(?:[.,]\\d+)*/g) || []).map(x => x.replace(/,/g, '')), okN = new Set(nums(PF));\nconst CLAIM = [[/\\b(discount|sale|off\\b|offer|save|cheapest|lowest price)|ছাড়|ছাড়|অফার|ডিসকাউন্ট|সবচেয়ে কম/i, 'an offer that is not in the facts'], [/free (delivery|shipping|gift)|ফ্রি|বিনামূল্যে/i, 'something free that is not in the facts'], [/\\b(only today|today only|last chance|limited|hurry|ends (soon|today)|few left|selling fast)\\b|শেষ সুযোগ|সীমিত|আজই শেষ|স্টক শেষ/i, 'false urgency'],\n  [/\\b(guarantee\\w*|no\\.? ?1|number one|best|#1|perfect|award\\w*|certified|trusted by|thousands|customers love|top.rated)\\b|গ্যারান্টি|সেরা|এক নম্বর|হাজারো|শতভাগ|১০০%/i, 'a claim that is not in the facts'], [/\\b(cure\\w*|heal\\w*|healthy|immunity|weight loss|doctor|organic|pure)\\b|রোগ|নিরাময়|নিরাময়|রোগ প্রতিরোধ|ওজন কমা|স্বাস্থ্য|খাঁটি|বিশুদ্ধ/i, 'a health or purity claim'],\n  [/\\b(quick\\w*|fast\\w*|same.day|instant\\w*|affordable|cheap\\w*|premium|luxur\\w*|high.quality|quality|vibrant|fresh\\w*|soft\\w*|durable|long.lasting|authentic|natural\\w*|hand ?made|woven with|exclusive|comfort\\w*|popular|hassle\\w*|feels?|on the skin|ready to ship|in stock|perfect\\w*|stunning|safe\\w*)\\b|তাজা|দ্রুত|প্রিমিয়াম|প্রিমিয়াম|সাশ্রয়ী|সাশ্রয়ী|সস্তা|দীর্ঘস্থায়ী|দীর্ঘস্থায়ী|প্রাকৃতিক|আসল|মানসম্মত|উন্নত|পুষ্টি|আরামদায়ক|আরামদায়ক/i, 'a quality word that is not in the facts'],\n  [/\\b(are you (over|under|fat|single|sick|poor|muslim|hindu|christian|diabetic|pregnant)|your (age|weight|disease|religion|debt)|other (muslims|hindus|singles))\\b|আপনার (বয়স|ওজন|রোগ|ধর্ম|ঋণ)|আপনি কি (অসুস্থ|মোটা|মুসলিম|হিন্দু)/i, 'a personal trait of the reader'], [/https?:|www\\.|\\[(?:phone|email|link)\\]|01\\d{9}/i, 'a link or phone number']];\nconst okAd = d => { const t = clean(d.primary_text) + ' ' + clean(d.headline); if (clean(d.primary_text).length < 30 || clean(d.headline).length < 4) return 'an incomplete text'; if (nums(t).some(x => !okN.has(x))) return 'a number that is not in the facts';\n  const NW = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 }; for (const [w, n] of Object.entries(NW)) if (new RegExp('\\\\b' + w + '\\\\b', 'i').test(t) && !PF.includes(w) && !okN.has(String(n))) return 'a number that is not in the facts';\n  for (const [re, w] of CLAIM) { const m = lc(t).match(re); if (m && !PF.includes(lc(BN2(m[0])))) return w; } if (bnMode && !/[ঀ-৿]/.test(t)) return 'the wrong language'; return ''; };\nctx.ideas = [];\nfor (const w of ctx.need) { const mine = arr((ai || {}).ideas).filter(d => String((d || {}).ref).toUpperCase().trim() === w.ref).slice(0, 3); const ok = []; for (const d of mine) { const bad = okAd(d); if (bad) no(bad); else if (ok.length < 2) ok.push({ ad: w.ad, headline: clean(d.headline).slice(0, 70), primary_text: clean(d.primary_text).slice(0, 420), by: 'ai' }); }\n  if (!ok.length) { const s = ctx.product.split(/(?<=[^\\d][.!?।])\\s+/); ok.push({ ad: w.ad, headline: (s[0] || '').split(/[,.।]/)[0].split(' ').slice(0, 7).join(' ').replace(/(\\s+(with|and|of|in|for|a|an|the|to|on))+$/i, ''), primary_text: ctx.product + ' ' + L('Send us a message to order.', 'অর্ডার করতে মেসেজ দিন।'), by: 'code' }); }\n  ctx.ideas.push(...ok); }\nctx.guard = { removed, why };\nreturn [{ json: { ctx } }];"
+      },
+      "id": "3c942424-032e-5128-a659-92b7224ddcd2",
+      "name": "Guard every sentence (code)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Free LLM (Groq gpt-oss → OpenRouter :free)": {
+      "main": [
+        [
+          {
+            "node": "Guard every sentence (code)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Free LLM (Groq gpt-oss → OpenRouter :free) · fallback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Called by parent workflow": {
+      "main": [
+        [
+          {
+            "node": "Build the writing prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build the writing prompt": {
+      "main": [
+        [
+          {
+            "node": "Free LLM (Groq gpt-oss → OpenRouter :free)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Free LLM (Groq gpt-oss → OpenRouter :free) · fallback": {
+      "main": [
+        [
+          {
+            "node": "Guard every sentence (code)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Dhaka",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "tags": []
+}

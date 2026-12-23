@@ -1,0 +1,191 @@
+{
+  "id": "szCsAdsRForm0001",
+  "name": "CS-ADS · Ads report · Form entry (public n8n form)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Form entry\nPublic n8n form `/form/demo-ads-report-analyzer`. It hands the answers to the main pipeline workflow (which also serves the custom web UI and its JSON API) and shows the result page.",
+        "height": 200,
+        "width": 440,
+        "color": 5
+      },
+      "id": "42811787-02fb-52e8-90cd-a59425d27715",
+      "name": "Note 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "AI Facebook Ads Report Analyzer · live demo",
+        "formDescription": "Paste the CSV export of an ads report. Connected n8n workflows check the totals, calculate CPA and ROAS, correct them for delivered orders and say which ad to stop, fix, wait for or scale. No Meta account is connected and the sample is fictional. Independent demo, not affiliated with Meta.\n\nWeb version with all metrics: https://n8n.saizul.com/webhook/ads-report-analyzer\n\nNote: this public demo runs on free AI models, so accuracy is limited. With paid, better models the output is much better.\nনোট: এই ডেমোতে ফ্রি AI মডেল ব্যবহার করা হয়েছে, তাই নির্ভুলতা সীমিত। পেইড ও উন্নত মডেল ব্যবহার করলে আউটপুট অনেক ভালো হবে।",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Shop (fictional)",
+              "fieldName": "shop",
+              "fieldType": "text",
+              "requiredField": false,
+              "defaultValue": "Shitol Pati Fashion (fictional)"
+            },
+            {
+              "fieldLabel": "Ads report (CSV with a header row)",
+              "fieldName": "csv",
+              "fieldType": "textarea",
+              "requiredField": true,
+              "defaultValue": "Reporting starts,Reporting ends,Campaign name,Ad set name,Ad name,Amount spent (BDT),Reach,Impressions,Frequency,Link clicks,CTR (link click-through rate),CPC (cost per link click) (BDT),\"CPM (cost per 1,000 impressions) (BDT)\",Landing page views,Purchases,Cost per purchase (BDT),Purchases conversion value,Purchase ROAS (return on ad spend)\n2026-12-01,2026-12-14,Winter sales,Dhaka women 22-40,Video - weaving story,14200.00,56000,118000,2.11,2360,2.00,6.02,120.34,1890,104,136.54,154960.00,10.91\n2026-12-01,2026-12-14,Winter sales,Dhaka women 22-40,Carousel - five colours,9800.00,45000,84000,1.87,1344,1.60,7.29,116.67,1080,49,200.00,72520.00,7.40\n2026-12-01,2026-12-14,Winter sales,Dhaka women 22-40,Static - price only,8600.00,51000,92000,1.80,552,0.60,15.58,93.48,430,25,344.00,36250.00,4.22\n2026-12-01,2026-12-14,Winter sales,All districts broad,Reel - unboxing,7400.00,41000,61000,1.49,1403,2.30,5.27,121.31,640,20,370.00,29600.00,4.00\n2026-12-01,2026-12-14,Winter sales,All districts broad,Old Eid banner,5200.00,30000,48000,1.60,288,0.60,18.06,108.33,200,3,1733.33,4350.00,0.84\n2026-12-01,2026-12-14,Winter sales,All districts broad,New - customer review,420.00,3500,3900,1.11,62,1.59,6.77,107.69,50,1,420.00,1450.00,3.45\n2026-12-01,2026-12-14,Retargeting,Cart visitors 30 days,Reminder - your cart,3100.00,3300,14000,4.24,420,3.00,7.38,221.43,360,31,100.00,45880.00,14.80\n2026-12-01,2026-12-14,,,,48720.00,163158,420900,2.58,6429,1.53,7.58,115.75,4650,233,209.10,345010.00,7.08"
+            },
+            {
+              "fieldLabel": "Judge ads by",
+              "fieldName": "goal",
+              "fieldType": "dropdown",
+              "requiredField": false,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Target cost per order"
+                  },
+                  {
+                    "option": "Break-even ROAS"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Target cost per order, or break-even ROAS",
+              "fieldName": "target",
+              "fieldType": "text",
+              "requiredField": true,
+              "defaultValue": "250"
+            },
+            {
+              "fieldLabel": "Orders delivered %",
+              "fieldName": "delivered",
+              "fieldType": "text",
+              "requiredField": false,
+              "defaultValue": "78"
+            },
+            {
+              "fieldLabel": "Product facts for new ad ideas",
+              "fieldName": "product",
+              "fieldType": "textarea",
+              "requiredField": false,
+              "defaultValue": "Women's handloom cotton salwar kameez set, unstitched, in five colours. Price Tk 1,450. Cash on delivery in all districts. Exchange within 3 days."
+            },
+            {
+              "fieldLabel": "Summary and ads in",
+              "fieldName": "language",
+              "fieldType": "dropdown",
+              "requiredField": false,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "English"
+                  },
+                  {
+                    "option": "Bangla"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "path": "demo-ads-report-analyzer",
+          "buttonLabel": "Analyze report",
+          "appendAttribution": false,
+          "ignoreBots": true,
+          "customCss": "\n@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');\n:root{--font-family:'Inter','Hind Siliguri',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--font-weight-bold:650;\n--font-size-body:14px;--font-size-label:14px;--font-size-input:15px;--font-size-header:26px;--font-size-paragraph:15px;--font-size-subheader:15px;\n--font-size-html-h1:26px;--font-size-html-h2:21px;--font-size-html-h3:17px;--font-size-html-h4:15px;\n--color-background:#f3f6fb;--color-card-bg:rgba(255,255,255,.92);--color-card-border:rgba(15,27,45,.08);--color-card-shadow:rgba(16,40,90,.10);\n--color-link:#0071e3;--color-header:#0f1b2d;--color-label:#1d2b40;--color-input-border:#d5ddea;--color-input-text:#0f1b2d;\n--color-focus-border:#0071e3;--color-submit-btn-bg:#0071e3;--color-submit-btn-text:#fff;--color-required:#e5484d;--color-html-text:#2b3a52;\n--color-html-link:#0071e3;--color-header-subtext:#5b6b80;--border-radius-card:28px;--card-border-radius:28px;--border-radius-input:14px;\n--padding-card:34px;--card-padding:34px;--padding-form-input:13px 14px;--submit-btn-height:54px;--checkbox-size:20px;\n--box-shadow-card:0 1px 0 rgba(255,255,255,.9) inset,0 30px 80px -30px rgba(16,40,90,.28),0 8px 24px -12px rgba(16,40,90,.12)}\nbody{background:radial-gradient(900px 520px at 12% -8%,rgba(0,113,227,.16),transparent 60%),radial-gradient(800px 520px at 100% 0%,rgba(191,90,242,.13),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(48,209,88,.08),transparent 60%),#f3f6fb;min-height:100vh;-webkit-font-smoothing:antialiased}\n.container{padding-top:44px;padding-bottom:56px}\n.card{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(15,27,45,.07)}\n.form-header{text-align:left}\n.form-header::before{content:'● LIVE n8n DEMO · SAIZUL AMIN';display:inline-block;margin-bottom:16px;padding:6px 12px;border-radius:999px;background:rgba(0,113,227,.08);color:#0071e3;font:600 11.5px/1 'Inter',sans-serif;letter-spacing:.09em}\n.form-header h1{font-weight:800;letter-spacing:-.025em;line-height:1.15;color:#0f1b2d;text-align:left}\n.form-header p{color:#5b6b80;line-height:1.6;text-align:left;margin-top:10px}\nlabel,.form-label{font-weight:600;color:#1d2b40;letter-spacing:-.005em}\n.form-input,input[type=text],input[type=email],input[type=number],input[type=date],input[type=password],textarea,select{border-radius:14px!important;border:1px solid #d5ddea!important;background:#fff!important;color:#0f1b2d!important;transition:border-color .2s,box-shadow .2s}\ntextarea{min-height:120px;line-height:1.55}\n.form-input:focus,input:focus,textarea:focus,select:focus{outline:none!important;border-color:#0071e3!important;box-shadow:0 0 0 4px rgba(0,113,227,.15)!important}\n::placeholder{color:#97a3b6;opacity:1}\n.multiselect{display:flex;flex-wrap:wrap;gap:8px}\n.multiselect-option{display:flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid #d5ddea;border-radius:999px;background:#fff;transition:all .2s}\n.multiselect-option:has(input:checked){border-color:#0071e3;background:rgba(0,113,227,.07)}\n.multiselect-option label{font-weight:500}\ninput[type=checkbox],input[type=radio]{accent-color:#0071e3}\n.file-input-wrapper{border:1.5px dashed #b9c6da!important;border-radius:16px!important;background:rgba(0,113,227,.03)!important}\n#submit-btn{border-radius:16px;font-weight:650;font-size:16px;letter-spacing:-.01em;background:linear-gradient(135deg,#0a84ff,#5e5ce6);box-shadow:0 14px 30px -12px rgba(10,132,255,.6),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s,box-shadow .2s}\n#submit-btn:hover{transform:translateY(-1px);box-shadow:0 18px 36px -12px rgba(10,132,255,.7),inset 0 1px 0 rgba(255,255,255,.35)}\n#submit-btn svg{fill:#fff}\n.error-show{color:#e5484d}\n@media (max-width:520px){:root{--padding-card:22px;--card-padding:22px;--font-size-header:22px}.container{padding-top:20px}}\n:root{--container-width:560px}"
+        }
+      },
+      "id": "20ca5f37-04ca-5e4d-9646-3a8971d6c78a",
+      "name": "Demo form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "dff6b3ac-575e-524f-9215-ad78dd236fd4"
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "szCsAdsRMain0001",
+          "mode": "id"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "bc882214-0a32-5cbc-8149-36c42928ed9d",
+      "name": "Run the main pipeline",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "showText",
+        "responseText": "=<style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');html,body{margin:0;min-height:100%;background:radial-gradient(900px 520px at 12% -8%,rgba(0,113,227,.14),transparent 60%),radial-gradient(800px 520px at 100% 0%,rgba(191,90,242,.12),transparent 60%),#f3f6fb;font-family:'Inter','Hind Siliguri',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#2b3a52;-webkit-font-smoothing:antialiased}.szr{max-width:800px;margin:40px auto 56px;padding:0 16px;box-sizing:border-box}.szr-card{font-size:15px;line-height:1.55;background:rgba(255,255,255,.95);border:1px solid rgba(15,27,45,.07);border-radius:28px;padding:32px 30px;box-shadow:0 30px 80px -30px rgba(16,40,90,.28),0 8px 24px -12px rgba(16,40,90,.12)}.szr-k{display:inline-block;margin-bottom:12px;padding:6px 12px;border-radius:999px;background:rgba(48,209,88,.12);color:#1f8a3d;font:600 11.5px/1 'Inter',sans-serif;letter-spacing:.09em}.szr h1{margin:0 0 14px;font-size:28px;font-weight:800;letter-spacing:-.025em;color:#0f1b2d;line-height:1.15}.szr table td,.szr table th{font-family:inherit}.szr a{color:#0071e3}@media (max-width:560px){.szr{margin:16px auto}.szr-card{padding:22px 18px;border-radius:22px}.szr h1{font-size:23px}}</style><div class=\"szr\"><div class=\"szr-card\"><div class=\"szr-k\">✓ RESULT · LIVE n8n DEMO</div><h1>Ads report analyzed</h1>{{ $json.html }}</div></div>",
+        "options": {
+          "formTitle": "Ads report analyzed",
+          "customCss": "\n@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');\n:root{--font-family:'Inter','Hind Siliguri',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--font-weight-bold:650;\n--font-size-body:14px;--font-size-label:14px;--font-size-input:15px;--font-size-header:26px;--font-size-paragraph:15px;--font-size-subheader:15px;\n--font-size-html-h1:26px;--font-size-html-h2:21px;--font-size-html-h3:17px;--font-size-html-h4:15px;\n--color-background:#f3f6fb;--color-card-bg:rgba(255,255,255,.92);--color-card-border:rgba(15,27,45,.08);--color-card-shadow:rgba(16,40,90,.10);\n--color-link:#0071e3;--color-header:#0f1b2d;--color-label:#1d2b40;--color-input-border:#d5ddea;--color-input-text:#0f1b2d;\n--color-focus-border:#0071e3;--color-submit-btn-bg:#0071e3;--color-submit-btn-text:#fff;--color-required:#e5484d;--color-html-text:#2b3a52;\n--color-html-link:#0071e3;--color-header-subtext:#5b6b80;--border-radius-card:28px;--card-border-radius:28px;--border-radius-input:14px;\n--padding-card:34px;--card-padding:34px;--padding-form-input:13px 14px;--submit-btn-height:54px;--checkbox-size:20px;\n--box-shadow-card:0 1px 0 rgba(255,255,255,.9) inset,0 30px 80px -30px rgba(16,40,90,.28),0 8px 24px -12px rgba(16,40,90,.12)}\nbody{background:radial-gradient(900px 520px at 12% -8%,rgba(0,113,227,.16),transparent 60%),radial-gradient(800px 520px at 100% 0%,rgba(191,90,242,.13),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(48,209,88,.08),transparent 60%),#f3f6fb;min-height:100vh;-webkit-font-smoothing:antialiased}\n.container{padding-top:44px;padding-bottom:56px}\n.card{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(15,27,45,.07)}\n.form-header{text-align:left}\n.form-header::before{content:'● LIVE n8n DEMO · SAIZUL AMIN';display:inline-block;margin-bottom:16px;padding:6px 12px;border-radius:999px;background:rgba(0,113,227,.08);color:#0071e3;font:600 11.5px/1 'Inter',sans-serif;letter-spacing:.09em}\n.form-header h1{font-weight:800;letter-spacing:-.025em;line-height:1.15;color:#0f1b2d;text-align:left}\n.form-header p{color:#5b6b80;line-height:1.6;text-align:left;margin-top:10px}\nlabel,.form-label{font-weight:600;color:#1d2b40;letter-spacing:-.005em}\n.form-input,input[type=text],input[type=email],input[type=number],input[type=date],input[type=password],textarea,select{border-radius:14px!important;border:1px solid #d5ddea!important;background:#fff!important;color:#0f1b2d!important;transition:border-color .2s,box-shadow .2s}\ntextarea{min-height:120px;line-height:1.55}\n.form-input:focus,input:focus,textarea:focus,select:focus{outline:none!important;border-color:#0071e3!important;box-shadow:0 0 0 4px rgba(0,113,227,.15)!important}\n::placeholder{color:#97a3b6;opacity:1}\n.multiselect{display:flex;flex-wrap:wrap;gap:8px}\n.multiselect-option{display:flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid #d5ddea;border-radius:999px;background:#fff;transition:all .2s}\n.multiselect-option:has(input:checked){border-color:#0071e3;background:rgba(0,113,227,.07)}\n.multiselect-option label{font-weight:500}\ninput[type=checkbox],input[type=radio]{accent-color:#0071e3}\n.file-input-wrapper{border:1.5px dashed #b9c6da!important;border-radius:16px!important;background:rgba(0,113,227,.03)!important}\n#submit-btn{border-radius:16px;font-weight:650;font-size:16px;letter-spacing:-.01em;background:linear-gradient(135deg,#0a84ff,#5e5ce6);box-shadow:0 14px 30px -12px rgba(10,132,255,.6),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s,box-shadow .2s}\n#submit-btn:hover{transform:translateY(-1px);box-shadow:0 18px 36px -12px rgba(10,132,255,.7),inset 0 1px 0 rgba(255,255,255,.35)}\n#submit-btn svg{fill:#fff}\n.error-show{color:#e5484d}\n@media (max-width:520px){:root{--padding-card:22px;--card-padding:22px;--font-size-header:22px}.container{padding-top:20px}}\n:root{--container-width:760px}\n.form-header::before{content:'✓ RESULT · LIVE n8n DEMO'}\n.card table{border-radius:12px;overflow:hidden}\n.card h3,.card h4{color:#0f1b2d;letter-spacing:-.01em}\n.card a{color:#0071e3}\n"
+        }
+      },
+      "id": "11e1f30b-46de-5bd7-8571-2d69619070fa",
+      "name": "Show result",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        440,
+        0
+      ],
+      "webhookId": "11e1f30b-46de-5bd7-8571-2d69619070fa"
+    }
+  ],
+  "connections": {
+    "Demo form": {
+      "main": [
+        [
+          {
+            "node": "Run the main pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run the main pipeline": {
+      "main": [
+        [
+          {
+            "node": "Show result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Dhaka",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "tags": []
+}
